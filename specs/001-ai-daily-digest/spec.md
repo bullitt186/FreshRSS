@@ -245,10 +245,10 @@
 
 **AI Integration**
 - **FR-006**: System MUST support pluggable AI providers via common interface (OpenAI, Anthropic, Gemini, Ollama)
-- **FR-007**: System MUST use AI to filter irrelevant content and identify important stories
-- **FR-008**: System MUST generate factual summaries without hallucinations (verified via source text comparison)
+- **FR-007**: System MUST use AI to filter irrelevant content (relevance score >0.5 threshold based on TF-IDF + user preferences) and identify important stories
+- **FR-008**: System MUST generate factual summaries without hallucinations (<1% hallucination rate per SC-008, verified via spot-checking against source articles)
 - **FR-009**: System MUST support local Ollama models for fully offline operation
-- **FR-010**: System MUST gracefully handle AI provider failures with retry logic and fallback strategies
+- **FR-010**: System MUST gracefully handle AI provider failures with retry logic (3 attempts with exponential backoff: 1s, 2s, 4s) and fallback strategies (skip block or use cached summaries)
 
 **Delivery Channels**
 - **FR-011**: System MUST expose digest as RSS/Atom feed accessible via FreshRSS API

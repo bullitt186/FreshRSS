@@ -3,6 +3,8 @@
 **Feature**: AI-Powered Daily News Digest | **Date**: 2025-12-01
 **Purpose**: Define database schema, entities, relationships, and validation rules
 
+**Terminology Note**: This design uses **UserPreference** for v1.0 single-profile settings (one configuration per user). The **DigestProfile** entity (designed below for v1.1+) enables multiple digest profiles per user (e.g., separate "Work" and "Personal" configurations).
+
 ## Overview
 
 The AI Daily Digest extension introduces 6 new entities to store generated digests, user preferences, and cost tracking. All tables use FreshRSS naming conventions (`freshrss_<table>`) and support multi-database via DAO pattern.

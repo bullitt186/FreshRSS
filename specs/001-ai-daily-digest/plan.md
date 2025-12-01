@@ -41,6 +41,7 @@ The AI Daily Digest extension generates personalized daily summaries of RSS feed
 
 **Target Platform**: Linux server (Apache/nginx + PHP-FPM)
 **Project Type**: FreshRSS extension (single project following extension pattern)
+**Multi-User Support**: Ensured via per-user DAOs (username column in all digest entities) and FreshRSS authentication isolation
 
 **Performance Goals**:
 - Digest generation: <3 minutes for 500 articles
