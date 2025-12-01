@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  RSS Feed Schema for AI Daily Digest
+
+  FreshRSS AI Digest Extension generates a custom RSS feed containing daily digests.
+  Feed URL: /p/api/digests/feed.xml?user=<username>&token=<api_token>
+
+  This schema defines the structure of the generated RSS 2.0 feed with Dublin Core and Content extensions.
+-->
+<rss version="2.0"
+     xmlns:dc="http://purl.org/dc/elements/1.1/"
+     xmlns:content="http://purl.org/rss/1.0/modules/content/"
+     xmlns:atom="http://www.w3.org/2005/Atom">
+
+  <channel>
+    <title>FreshRSS AI Daily Digest</title>
+    <link>https://your-freshrss-instance.com</link>
+    <description>AI-generated daily summaries of your news feeds</description>
+    <language>en</language>
+    <lastBuildDate>Mon, 01 Dec 2025 06:15:23 GMT</lastBuildDate>
+    <generator>FreshRSS AI Digest Extension v1.0</generator>
+    <atom:link href="https://your-freshrss-instance.com/p/api/digests/feed.xml" rel="self" type="application/rss+xml" />
+
+    <!-- Digest Item Example -->
+    <item>
+      <title>Daily Digest - December 1, 2025</title>
+      <link>https://your-freshrss-instance.com/i/?c=extension&amp;a=digest&amp;id=123</link>
+      <guid isPermaLink="true">https://your-freshrss-instance.com/i/?c=extension&amp;a=digest&amp;id=123</guid>
+      <pubDate>Mon, 01 Dec 2025 06:15:23 GMT</pubDate>
+      <dc:creator>FreshRSS AI Digest</dc:creator>
+      <category>AI Digest</category>
+
+      <!-- Summary (plain text) -->
+      <description>
+        Your daily digest: 5 topics, 47 articles, 5 min read.
+
+        Topics covered:
+        - Technology: Apple Vision Pro Launch (8 articles)
+        - World News: Climate Summit Updates (12 articles)
+        - Science: SpaceX Starship Test Flight (6 articles)
+        - Politics: European Elections Analysis (11 articles)
+        - Business: Tech Layoffs Continue (10 articles)
+      </description>
+
+      <!-- Full HTML content -->
+      <content:encoded><![CDATA[
+        <div class="ai-digest">
+          <div class="digest-header">
+            <h1>Daily Digest - December 1, 2025</h1>
+            <p class="digest-meta">
+              <span class="article-count">47 articles</span> |
+              <span class="topic-count">5 topics</span> |
+              <span class="read-time">5 min read</span>
+            </p>
+          </div>
+
+          <!-- Topic Block 1 -->
+          <div class="digest-block">
+            <h2 class="block-title">Technology: Apple Vision Pro Launch</h2>
+            <div class="block-summary">
+              <p>Apple has officially launched its Vision Pro mixed reality headset, marking the company's most significant product release since the Apple Watch. Early reviews praise the device's stunning display quality and intuitive hand-tracking controls, though critics note the $3,499 price point may limit mainstream adoption. Developers are rushing to create visionOS apps, with over 600 already available at launch.</p>
+
+              <p>Industry analysts predict Vision Pro will initially target professional users and developers, with a consumer version potentially arriving in 2026. Competitors Meta and Samsung are reportedly accelerating their own mixed reality projects in response. The launch has reignited debates about the future of spatial computing and whether headsets will eventually replace traditional displays.</p>
+            </div>
+
+            <div class="block-articles">
+              <h3>Sources (8 articles):</h3>
+              <ul>
+                <li>
+                  <a href="https://example.com/article1">Apple Vision Pro Review: The Future of Computing?</a>
+                  <span class="source">TechCrunch</span>
+                  <span class="date">Nov 30, 2025</span>
+                </li>
+                <li>
+                  <a href="https://example.com/article2">Developers React to visionOS SDK</a>
+                  <span class="source">The Verge</span>
+                  <span class="date">Nov 30, 2025</span>
+                </li>
+                <!-- ... more articles ... -->
+              </ul>
+            </div>
+          </div>
+
+          <!-- Topic Block 2 -->
+          <div class="digest-block">
+            <h2 class="block-title">World News: Climate Summit Updates</h2>
+            <div class="block-summary">
+              <p>The COP30 climate summit in Brazil enters its second week with nations still divided over emission reduction targets. Developing countries are demanding $1 trillion annually in climate finance from wealthy nations, while the EU and US propose a phased approach. Small island nations warn that current commitments fall short of preventing catastrophic sea level rise.</p>
+
+              <p>Meanwhile, renewable energy deployment continues to exceed projections, with solar installations up 45% year-over-year globally. Climate activists stage daily protests outside the venue, calling for more ambitious action. Negotiators work around the clock to reach consensus before the Friday deadline.</p>
+            </div>
+
+            <div class="block-articles">
+              <h3>Sources (12 articles):</h3>
+              <ul>
+                <li>
+                  <a href="https://example.com/article3">COP30: Key Takeaways from Week 1</a>
+                  <span class="source">BBC News</span>
+                  <span class="date">Nov 30, 2025</span>
+                </li>
+                <!-- ... more articles ... -->
+              </ul>
+            </div>
+          </div>
+
+          <!-- ... more blocks ... -->
+
+          <div class="digest-footer">
+            <p class="cost-info">Generated using OpenAI GPT-4o-mini | Cost: €0.23 | 12,543 tokens</p>
+            <p class="preferences">
+              <a href="https://your-freshrss-instance.com/i/?c=extension&amp;a=configure&amp;e=AIDigest">Configure digest preferences</a>
+            </p>
+          </div>
+        </div>
+      ]]></content:encoded>
+
+      <!-- Custom fields for API consumption -->
+      <dc:subject>digest</dc:subject>
+      <dc:date>2025-12-01T06:15:23Z</dc:date>
+    </item>
+
+    <!-- Previous Digest Items (up to 30) -->
+    <item>
+      <title>Daily Digest - November 30, 2025</title>
+      <!-- ... -->
+    </item>
+
+  </channel>
+</rss>
+
+<!--
+  Feed Structure Notes:
+
+  1. Authentication:
+     - Feed URL includes user token: ?user=<username>&token=<api_token>
+     - Token validated against FreshRSS API tokens
+     - Unauthorized requests return 403 Forbidden
+
+  2. Item Ordering:
+     - Newest digest first (descending by date)
+     - Maximum 30 items (configurable)
+
+  3. Content Format:
+     - <description>: Plain text summary (for RSS readers without HTML support)
+     - <content:encoded>: Full HTML digest with CSS classes for styling
+     - <guid>: Permalink to digest detail page
+
+  4. HTML Structure:
+     - Self-contained CSS inline (email-safe)
+     - Responsive design (mobile-friendly)
+     - Accessible markup (ARIA labels, semantic HTML)
+
+  5. Caching:
+     - Feed cached for 1 hour per user
+     - Invalidated when new digest generated
+     - ETags supported for conditional requests
+
+  6. Standards Compliance:
+     - RSS 2.0 specification
+     - Dublin Core metadata (dc:*)
+     - Content module for HTML (content:encoded)
+     - Atom link for feed self-reference
+
+  Example Feed URL:
+  https://your-freshrss.com/p/api/digests/feed.xml?user=alice&token=abc123xyz
+-->

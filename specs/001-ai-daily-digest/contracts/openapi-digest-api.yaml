@@ -1,0 +1,577 @@
+openapi: 3.0.3
+info:
+  title: FreshRSS AI Daily Digest API
+  description: |
+    RESTful API for AI-powered daily news digest generation and retrieval.
+
+    All endpoints require FreshRSS authentication (cookie or API token).
+    Base URL: `/api/misc.php/AIDigest`
+
+    **Authentication**: FreshRSS session cookie or API token in `Authorization` header
+    **Rate Limiting**: 100 requests/minute per user
+    **Versioning**: v1 (current)
+  version: 1.0.0
+  contact:
+    name: FreshRSS AI Digest Extension
+    url: https://github.com/FreshRSS/FreshRSS
+  license:
+    name: AGPL-3.0
+    url: https://www.gnu.org/licenses/agpl-3.0.html
+
+servers:
+  - url: /api/misc.php/AIDigest
+    description: FreshRSS instance API endpoint
+
+security:
+  - cookieAuth: []
+  - tokenAuth: []
+
+tags:
+  - name: digest
+    description: Digest generation and retrieval
+  - name: cost
+    description: Cost tracking and limits
+  - name: preferences
+    description: User preferences
+
+paths:
+  /getLatest:
+    get:
+      summary: Get latest digest for current user
+      operationId: getLatestDigest
+      tags:
+        - digest
+      responses:
+        '200':
+          description: Latest digest found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Digest'
+        '404':
+          description: No digest found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /getDigest:
+    get:
+      summary: Get specific digest by ID
+      operationId: getDigestById
+      tags:
+        - digest
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: integer
+          description: Digest ID
+      responses:
+        '200':
+          description: Digest found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Digest'
+        '404':
+          description: Digest not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /listDigests:
+    get:
+      summary: List recent digests for current user
+      operationId: listDigests
+      tags:
+        - digest
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 30
+            minimum: 1
+            maximum: 100
+          description: Number of digests to return
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+            minimum: 0
+          description: Pagination offset
+      responses:
+        '200':
+          description: Digest list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  digests:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DigestSummary'
+                  total:
+                    type: integer
+                  limit:
+                    type: integer
+                  offset:
+                    type: integer
+
+  /generate:
+    post:
+      summary: Manually generate digest for today
+      operationId: generateDigest
+      tags:
+        - digest
+      responses:
+        '202':
+          description: Digest generation started
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Digest generation started"
+                  estimatedTime:
+                    type: integer
+                    description: Estimated completion time in seconds
+                    example: 120
+        '429':
+          description: Rate limit exceeded or daily limit reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /deleteDigest:
+    delete:
+      summary: Delete specific digest
+      operationId: deleteDigest
+      tags:
+        - digest
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: integer
+          description: Digest ID to delete
+      responses:
+        '204':
+          description: Digest deleted successfully
+        '404':
+          description: Digest not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /getCostStats:
+    get:
+      summary: Get cost statistics for current user
+      operationId: getCostStats
+      tags:
+        - cost
+      parameters:
+        - name: date
+          in: query
+          schema:
+            type: string
+            format: date
+          description: Date to query (default: today)
+      responses:
+        '200':
+          description: Cost statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CostStats'
+
+  /getPreferences:
+    get:
+      summary: Get user preferences
+      operationId: getPreferences
+      tags:
+        - preferences
+      responses:
+        '200':
+          description: User preferences
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPreferences'
+
+  /updatePreferences:
+    post:
+      summary: Update user preferences
+      operationId: updatePreferences
+      tags:
+        - preferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserPreferences'
+      responses:
+        '200':
+          description: Preferences updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Preferences updated successfully"
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: FreshRSS
+    tokenAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: FreshRSS API Token
+
+  schemas:
+    Digest:
+      type: object
+      required:
+        - id
+        - date
+        - status
+        - articleCount
+        - blockCount
+        - readTimeMinutes
+        - blocks
+      properties:
+        id:
+          type: integer
+          description: Unique digest identifier
+          example: 123
+        date:
+          type: string
+          format: date
+          description: Digest date
+          example: "2025-12-01"
+        generatedAt:
+          type: string
+          format: date-time
+          description: Generation timestamp
+          example: "2025-12-01T06:15:23Z"
+        status:
+          type: string
+          enum: [pending, completed, failed]
+          description: Digest status
+          example: "completed"
+        articleCount:
+          type: integer
+          description: Total articles included
+          example: 47
+        blockCount:
+          type: integer
+          description: Number of topic blocks
+          example: 5
+        tokenCount:
+          type: integer
+          description: Total AI tokens used
+          example: 12543
+        costEur:
+          type: number
+          format: float
+          description: Total generation cost in euros
+          example: 0.23
+        provider:
+          type: string
+          enum: [openai, anthropic, gemini, ollama]
+          description: AI provider used
+          example: "openai"
+        model:
+          type: string
+          description: AI model used
+          example: "gpt-4o-mini"
+        readTimeMinutes:
+          type: integer
+          description: Estimated read time
+          example: 5
+        deliveredRss:
+          type: boolean
+          description: Delivered to RSS feed
+          example: true
+        deliveredEmail:
+          type: boolean
+          description: Delivered via email
+          example: false
+        blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/DigestBlock'
+
+    DigestBlock:
+      type: object
+      required:
+        - id
+        - position
+        - title
+        - summary
+        - articleCount
+        - articles
+      properties:
+        id:
+          type: integer
+          example: 456
+        position:
+          type: integer
+          description: Display order (0-based)
+          example: 0
+        title:
+          type: string
+          description: AI-generated topic title
+          example: "Technology: Apple Vision Pro Launch"
+        summary:
+          type: string
+          description: AI-generated summary (200-300 words)
+          example: "Apple has officially launched its Vision Pro mixed reality headset..."
+        articleCount:
+          type: integer
+          example: 8
+        tokenCount:
+          type: integer
+          example: 2341
+        costEur:
+          type: number
+          format: float
+          example: 0.05
+        articles:
+          type: array
+          items:
+            $ref: '#/components/schemas/DigestArticle'
+
+    DigestArticle:
+      type: object
+      required:
+        - id
+        - entryId
+        - title
+        - url
+        - relevanceScore
+      properties:
+        id:
+          type: integer
+          example: 789
+        entryId:
+          type: integer
+          description: FreshRSS entry ID
+          example: 12345
+        position:
+          type: integer
+          example: 0
+        title:
+          type: string
+          example: "Apple Vision Pro Review: The Future of Computing?"
+        url:
+          type: string
+          format: uri
+          example: "https://example.com/article"
+        source:
+          type: string
+          description: Feed name
+          example: "TechCrunch"
+        author:
+          type: string
+          example: "John Doe"
+        publishedAt:
+          type: string
+          format: date-time
+          example: "2025-11-30T14:32:00Z"
+        relevanceScore:
+          type: number
+          format: float
+          description: TF-IDF similarity score (0.0-1.0)
+          example: 0.89
+        includedInSummary:
+          type: boolean
+          example: true
+
+    DigestSummary:
+      type: object
+      required:
+        - id
+        - date
+        - status
+        - articleCount
+        - readTimeMinutes
+      properties:
+        id:
+          type: integer
+          example: 123
+        date:
+          type: string
+          format: date
+          example: "2025-12-01"
+        generatedAt:
+          type: string
+          format: date-time
+          example: "2025-12-01T06:15:23Z"
+        status:
+          type: string
+          enum: [pending, completed, failed]
+          example: "completed"
+        articleCount:
+          type: integer
+          example: 47
+        blockCount:
+          type: integer
+          example: 5
+        costEur:
+          type: number
+          format: float
+          example: 0.23
+        readTimeMinutes:
+          type: integer
+          example: 5
+
+    CostStats:
+      type: object
+      required:
+        - date
+        - totalCost
+        - dailyLimit
+        - percentageUsed
+      properties:
+        date:
+          type: string
+          format: date
+          example: "2025-12-01"
+        totalCost:
+          type: number
+          format: float
+          description: Total spending for date in euros
+          example: 0.47
+        dailyLimit:
+          type: number
+          format: float
+          example: 1.00
+        percentageUsed:
+          type: number
+          format: float
+          description: Percentage of daily limit used (0-100)
+          example: 47.0
+        operations:
+          type: array
+          items:
+            type: object
+            properties:
+              provider:
+                type: string
+                example: "openai"
+              operation:
+                type: string
+                example: "completion"
+              tokens:
+                type: integer
+                example: 8234
+              cost:
+                type: number
+                format: float
+                example: 0.12
+              timestamp:
+                type: string
+                format: date-time
+                example: "2025-12-01T06:15:23Z"
+
+    UserPreferences:
+      type: object
+      required:
+        - provider
+        - model
+        - schedule
+        - autoGenerate
+      properties:
+        provider:
+          type: string
+          enum: [openai, anthropic, gemini, ollama]
+          example: "openai"
+        model:
+          type: string
+          example: "gpt-4o-mini"
+        apiKey:
+          type: string
+          description: Encrypted API key (write-only)
+          example: "sk-..."
+        systemPrompt:
+          type: string
+          example: "You are a helpful news summarization assistant..."
+        schedule:
+          type: string
+          pattern: "^([01]\\d|2[0-3]):[0-5]\\d$"
+          description: Daily generation time (HH:MM, 24-hour)
+          example: "06:00"
+        autoGenerate:
+          type: boolean
+          example: true
+        rssDelivery:
+          type: boolean
+          example: true
+        emailDelivery:
+          type: boolean
+          example: false
+        dailyLimitEur:
+          type: number
+          format: float
+          minimum: 0.10
+          maximum: 100.00
+          example: 1.00
+        tokenLimit:
+          type: integer
+          minimum: 1000
+          maximum: 10000
+          example: 4000
+        maxArticles:
+          type: integer
+          minimum: 10
+          maximum: 1000
+          example: 500
+        duplicateThreshold:
+          type: number
+          format: float
+          minimum: 0.0
+          maximum: 1.0
+          example: 0.7
+        language:
+          type: string
+          pattern: "^[a-z]{2}$"
+          description: ISO 639-1 language code
+          example: "en"
+
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          example: "Digest not found"
+        code:
+          type: string
+          example: "DIGEST_NOT_FOUND"
+        details:
+          type: object
+          additionalProperties: true
